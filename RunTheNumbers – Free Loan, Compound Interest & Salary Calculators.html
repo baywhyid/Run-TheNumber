@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RunTheNumbers – Free Loan, Compound Interest & Salary Calculators</title>
+<meta name="description" content="Free calculators for loan and mortgage payments, compound interest with monthly deposits, and salary to hourly conversion. Instant results, no sign-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f1; --surface:#ffffff; --ink:#10261f; --muted:#52645d; --line:#d3dfda;
+  --brand:#0b6b52; --brand-ink:#ffffff; --hl:#ffd23f; --hl-ink:#10261f; --out:#10261f; --out-ink:#eaf5f0;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1714; --surface:#13231e; --ink:#e6f1ec; --muted:#9bb0a8; --line:#25403a;
+  --brand:#3ecf9f; --brand-ink:#06201a; --out:#061310; --out-ink:#e6f1ec; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1714; --surface:#13231e; --ink:#e6f1ec; --muted:#9bb0a8; --line:#25403a;
+  --brand:#3ecf9f; --brand-ink:#06201a; --out:#061310; --out-ink:#e6f1ec; color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 26px/1 "Bricolage Grotesque",Georgia,serif;letter-spacing:-.02em}
+.brand span{background:var(--hl);color:var(--hl-ink);padding:0 6px;border-radius:4px;margin-left:2px}
+.cur{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.cur select{width:auto;font-size:15px;padding:8px 10px}
+h1{font:800 clamp(30px,5.5vw,52px)/1.05 "Bricolage Grotesque",Georgia,serif;letter-spacing:-.03em;margin:18px 0 8px;max-width:17ch}
+.lead{color:var(--muted);max-width:56ch;margin:0 0 26px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{font:600 15px "Public Sans",sans-serif;border:2px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:999px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.tool{display:grid;grid-template-columns:1.1fr 1fr;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.tool[hidden]{display:none}
+.inputs{padding:24px;display:grid;gap:16px;align-content:start}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+input,select{width:100%;font:500 17px "Public Sans",sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint,.note{font-size:13px;color:var(--muted);margin-top:4px}
+.result{background:var(--out);color:var(--out-ink);padding:28px 24px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.result .k{font-size:14px;opacity:.8}
+.result .big{font:800 clamp(30px,5vw,44px)/1.1 "Bricolage Grotesque",Georgia,serif;letter-spacing:-.02em;color:var(--hl);word-break:break-word}
+.result dl{margin:14px 0 0;display:grid;gap:10px}
+.result dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px}
+.result dt{opacity:.8;font-size:14px}
+.result dd{margin:0;font-weight:600;text-align:right}
+.ad{margin:26px auto;min-height:100px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;overflow:hidden}
+.ad ins{display:block;width:100%}
+section.info{margin-top:40px}
+h2{font:800 26px/1.15 "Bricolage Grotesque",Georgia,serif;letter-spacing:-.02em;margin:34px 0 10px}
+h3{font-size:17px;margin:20px 0 4px}
+.info p{max-width:68ch;margin:6px 0}
+.info p.m{color:var(--muted)}
+footer{margin:50px 0 30px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (max-width:760px){.tool{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">Run<span>TheNumbers</span></div>
+  <div class="cur"><label for="cur" style="margin:0;font-weight:500">Currency</label>
+    <select id="cur" aria-label="Currency"><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option></select></div>
+</header>
+
+<main>
+<h1>Know the real cost before you commit.</h1>
+<p class="lead">Free calculators for loans, savings growth, and pay. Type your numbers, see the answer instantly. No sign-up, and nothing leaves your browser.</p>
+
+<div class="tabs" role="tablist" aria-label="Choose a calculator">
+  <button class="tab" role="tab" id="t-loan" aria-selected="true" data-t="loan">Loan & mortgage</button>
+  <button class="tab" role="tab" id="t-grow" aria-selected="false" data-t="grow">Compound interest</button>
+  <button class="tab" role="tab" id="t-pay" aria-selected="false" data-t="pay">Salary ⇄ hourly</button>
+</div>
+
+<!-- LOAN -->
+<div class="tool" id="loan" role="tabpanel" aria-labelledby="t-loan">
+  <div class="inputs">
+    <div><label for="l-p">Loan amount</label><input id="l-p" class="n" inputmode="numeric" value="350,000"></div>
+    <div class="row">
+      <div><label for="l-r">Interest rate (% per year)</label><input id="l-r" inputmode="decimal" value="6.5"></div>
+      <div><label for="l-t">Term (years)</label><input id="l-t" inputmode="numeric" value="30"></div>
+    </div>
+    <div><label for="l-e">Extra payment per month</label><input id="l-e" class="n" inputmode="numeric" value="200">
+      <div class="hint">See how much interest and time a small extra payment saves.</div></div>
+  </div>
+  <div class="result" aria-live="polite">
+    <div class="k">Monthly payment (principal + interest)</div><div class="big" id="l-out">–</div>
+    <dl>
+      <div><dt>Total interest</dt><dd id="l-int">–</dd></div>
+      <div><dt>Payoff time with extra payment</dt><dd id="l-time">–</dd></div>
+      <div><dt>Interest saved</dt><dd id="l-save">–</dd></div>
+    </dl>
+  </div>
+</div>
+
+<!-- GROWTH -->
+<div class="tool" id="grow" role="tabpanel" aria-labelledby="t-grow" hidden>
+  <div class="inputs">
+    <div class="row">
+      <div><label for="g-a">Starting balance</label><input id="g-a" class="n" inputmode="numeric" value="10,000"></div>
+      <div><label for="g-d">Monthly deposit</label><input id="g-d" class="n" inputmode="numeric" value="500"></div>
+    </div>
+    <div class="row">
+      <div><label for="g-r">Annual return (%)</label><input id="g-r" inputmode="decimal" value="7"></div>
+      <div><label for="g-t">Years</label><input id="g-t" inputmode="numeric" value="20"></div>
+    </div>
+    <div><label for="g-i">Expected inflation (% per year)</label><input id="g-i" inputmode="decimal" value="2.5">
+      <div class="hint">Used to show what the final balance is worth in today’s money.</div></div>
+  </div>
+  <div class="result" aria-live="polite">
+    <div class="k">Final balance</div><div class="big" id="g-out">–</div>
+    <dl>
+      <div><dt>Total you deposited</dt><dd id="g-dep">–</dd></div>
+      <div><dt>Interest earned</dt><dd id="g-int">–</dd></div>
+      <div><dt>Worth in today’s money</dt><dd id="g-real">–</dd></div>
+    </dl>
+  </div>
+</div>
+
+<!-- PAY -->
+<div class="tool" id="pay" role="tabpanel" aria-labelledby="t-pay" hidden>
+  <div class="inputs">
+    <div class="row">
+      <div><label for="y-a">Pay amount (before tax)</label><input id="y-a" class="n" inputmode="decimal" value="75,000"></div>
+      <div><label for="y-per">Paid per</label>
+        <select id="y-per"><option value="year">Year</option><option value="month">Month</option><option value="week">Week</option><option value="hour">Hour</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="y-h">Hours per week</label><input id="y-h" inputmode="decimal" value="40"></div>
+      <div><label for="y-w">Paid weeks per year</label><input id="y-w" inputmode="decimal" value="52"></div>
+    </div>
+    <div class="note">Use fewer paid weeks if you take unpaid time off. Freelancers: this is a quick way to check what an hourly rate adds up to over a year.</div>
+  </div>
+  <div class="result" aria-live="polite">
+    <div class="k">Yearly pay</div><div class="big" id="y-out">–</div>
+    <dl>
+      <div><dt>Monthly</dt><dd id="y-mo">–</dd></div>
+      <div><dt>Weekly</dt><dd id="y-wk">–</dd></div>
+      <div><dt>Hourly</dt><dd id="y-hr">–</dd></div>
+    </dl>
+  </div>
+</div>
+
+<div class="ad" data-ad-slot="">Ad</div>
+
+<section class="info">
+  <h2>How these calculators work</h2>
+  <h3>How does an extra loan payment save money?</h3>
+  <p>Interest is charged on the balance you still owe. Anything extra goes straight to principal, so every later month accrues less interest. On a 30-year loan, even a modest extra payment can cut years off the term and tens of thousands off the total interest.</p>
+  <h3>What is compound interest?</h3>
+  <p>Compound interest means you earn returns on your earlier returns, not just on your deposits. This calculator compounds monthly and adds your deposit at the end of each month. Time matters more than size: the same deposit grows much faster over 30 years than over 15.</p>
+  <h3>Why show inflation?</h3>
+  <p>A balance of 500,000 in 25 years will buy less than 500,000 buys today. The “today’s money” figure divides the final balance by the cumulative inflation rate you enter, so you can compare it with prices you know.</p>
+  <h3>How is hourly pay converted to a salary?</h3>
+  <p>Yearly pay equals hourly pay × hours per week × paid weeks per year. Full-time, 52 weeks, 40 hours is 2,080 hours, so a quick estimate is to double the hourly rate and add three zeros ($36/hour is about $75,000/year).</p>
+  <p class="m">Results are estimates for planning, not financial, tax, or legal advice. Lenders may add fees, insurance, or taxes that change the real figure.</p>
+</section>
+
+<div class="ad" data-ad-slot="">Ad</div>
+</main>
+
+<footer>
+  <div>© <span id="yr"></span> RunTheNumbers. All calculations run in your browser. We do not collect or store the numbers you enter.</div>
+  <div>This site shows ads from third parties, including Google AdSense, which may use cookies to personalize ads.</div>
+</footer>
+</div>
+
+<script>
+/* ===== ADSENSE CONFIG =====
+   Fill in after your AdSense account is approved, e.g. "ca-pub-1234567890123456".
+   Put each ad unit's slot ID in the data-ad-slot attribute of the .ad boxes. */
+const ADSENSE_CLIENT = "";
+
+const $ = id => document.getElementById(id);
+const num = s => parseFloat(String(s).replace(/,/g,"")) || 0;
+let cur = "USD";
+const money = (n,d=0) => new Intl.NumberFormat("en-US",{style:"currency",currency:cur,minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+
+document.querySelectorAll(".n").forEach(el=>{
+  el.addEventListener("input",()=>{
+    const v=el.value.replace(/[^0-9.]/g,""), [i,...f]=v.split(".");
+    el.value=(i?Number(i).toLocaleString("en-US"):(f.length?"0":""))+(f.length?"."+f.join(""):"");
+  });
+});
+
+function amort(P,i,n,M,extra){
+  let bal=P,months=0,interest=0;
+  while(bal>0.005 && months<n*3){
+    const it=bal*i; interest+=it;
+    bal=bal+it-Math.min(M+extra,bal+it); months++;
+  }
+  return {months,interest};
+}
+const span = m => { const y=Math.floor(m/12), r=m%12; return (y?y+" yr ":"")+(r?r+" mo":(y?"":"0 mo")); };
+
+function loan(){
+  const P=num($("l-p").value), i=num($("l-r").value)/100/12, n=Math.round(num($("l-t").value)*12), e=num($("l-e").value);
+  if(!P||!n){["l-out","l-int","l-time","l-save"].forEach(k=>$(k).textContent="–");return}
+  const M = i===0 ? P/n : P*i/(1-Math.pow(1+i,-n));
+  const base=amort(P,i,n,M,0), fast=amort(P,i,n,M,e);
+  $("l-out").textContent=money(M,2);
+  $("l-int").textContent=money(base.interest);
+  $("l-time").textContent=e>0?span(fast.months):span(base.months);
+  $("l-save").textContent=money(e>0?base.interest-fast.interest:0);
+}
+
+function grow(){
+  const a=num($("g-a").value), d=num($("g-d").value), r=num($("g-r").value)/100/12, y=num($("g-t").value), n=Math.round(y*12), inf=num($("g-i").value)/100;
+  let bal=a;
+  for(let k=0;k<n;k++){ bal=bal*(1+r)+d; }
+  const dep=a+d*n;
+  $("g-out").textContent=money(bal);
+  $("g-dep").textContent=money(dep);
+  $("g-int").textContent=money(bal-dep);
+  $("g-real").textContent=money(bal/Math.pow(1+inf,y));
+}
+
+function pay(){
+  const a=num($("y-a").value), h=num($("y-h").value), w=num($("y-w").value), per=$("y-per").value;
+  if(!a||!h||!w){["y-out","y-mo","y-wk","y-hr"].forEach(k=>$(k).textContent="–");return}
+  const yr = per==="year"?a : per==="month"?a*12 : per==="week"?a*w : a*h*w;
+  $("y-out").textContent=money(yr);
+  $("y-mo").textContent=money(yr/12);
+  $("y-wk").textContent=money(yr/w);
+  $("y-hr").textContent=money(yr/(h*w),2);
+}
+
+const calc={loan,grow,pay};
+const all=()=>{loan();grow();pay()};
+document.querySelectorAll(".tool").forEach(t=>{
+  t.addEventListener("input",()=>calc[t.id]());
+  t.addEventListener("change",()=>calc[t.id]());
+});
+$("cur").addEventListener("change",e=>{cur=e.target.value;all()});
+
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t===tab));
+    document.querySelectorAll(".tool").forEach(t=>t.hidden = t.id!==tab.dataset.t);
+  });
+});
+
+all();
+$("yr").textContent=new Date().getFullYear();
+
+if(ADSENSE_CLIENT){
+  const s=document.createElement("script");
+  s.async=true; s.crossOrigin="anonymous";
+  s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+ADSENSE_CLIENT;
+  document.head.appendChild(s);
+  document.querySelectorAll(".ad").forEach(box=>{
+    const slot=box.dataset.adSlot; if(!slot) return;
+    box.innerHTML='<ins class="adsbygoogle" data-ad-client="'+ADSENSE_CLIENT+'" data-ad-slot="'+slot+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+    try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
+  });
+}
+</script>
+</body>
+</html>
